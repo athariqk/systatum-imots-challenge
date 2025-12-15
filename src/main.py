@@ -43,13 +43,13 @@ def create_app() -> FastAPI:
     FastAPICache.init(
         InMemoryBackend(),
         prefix="api-cache",
-        expire=settings.api_cache_expire,
+        expire=settings.api_cache_time,
         enable=settings.api_cache_response,
     )
 
     setup_logging()
     _logger.info(
-        f"API caching enabled: {FastAPICache.get_enable()}, expire time: {settings.api_cache_expire} seconds"
+        f"API caching enabled: {FastAPICache.get_enable()}, expire time: {settings.api_cache_time} seconds"
     )
 
     # CORS

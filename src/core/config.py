@@ -7,6 +7,19 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+APP_TITLE_KEY = "APP_TITLE"
+APP_VERSION_KEY = "APP_VERSION"
+APP_DEBUG_KEY = "APP_DEBUG"
+ALLOWED_ORIGINS_KEY = "ALLOWED_ORIGINS"
+
+LOG_LEVEL_KEY = "LOG_LEVEL"
+MONGODB_URI_KEY = "MONGODB_URI"
+MONGODB_DATABASE_NAME_KEY = "MONGODB_DATABASE_NAME"
+
+API_CACHE_RESPONSE_KEY = "API_CACHE_RESPONSE"
+API_CACHE_TIME_KEY = "API_CACHE_TIME"
+
+
 @dataclass
 class AppSettings:
     title: str = "Product Catalog Service (systatum challenge)"
@@ -15,10 +28,10 @@ class AppSettings:
     allowed_origins: list[str] = field(default_factory=lambda: ["http://localhost:3000", "http://localhost:8000"])
     
     def __post_init__(self):
-        self.title = getenv("APP_TITLE", self.title)
-        self.version = getenv("APP_VERSION", self.version)
-        self.debug = getenv("APP_DEBUG", "false").lower() == "true"
-        origins = getenv("ALLOWED_ORIGINS")
+        self.title = getenv(APP_TITLE_KEY, self.title)
+        self.version = getenv(APP_VERSION_KEY, self.version)
+        self.debug = getenv(APP_DEBUG_KEY, "false").lower() == "true"
+        origins = getenv(ALLOWED_ORIGINS_KEY)
         if origins:
             self.allowed_origins = [origin.strip() for origin in origins.split(",")]
 
@@ -29,7 +42,7 @@ class LoggingSettings:
     format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
     
     def __post_init__(self):
-        self.level = getenv("LOG_LEVEL", self.level)
+        self.level = getenv(LOG_LEVEL_KEY, self.level)
 
 
 @dataclass
@@ -38,8 +51,8 @@ class DatabaseSettings:
     name: str = "database-name"
     
     def __post_init__(self):
-        self.uri = getenv("MONGODB_URI", self.uri)
-        self.name = getenv("MONGODB_DATABASE_NAME", self.name)
+        self.uri = getenv(MONGODB_URI_KEY, self.uri)
+        self.name = getenv(MONGODB_DATABASE_NAME_KEY, self.name)
 
 
 @dataclass
@@ -49,11 +62,11 @@ class Settings:
     database: DatabaseSettings = field(default_factory=DatabaseSettings)
     
     api_cache_response: bool = False
-    api_cache_expire: int = 35000
+    api_cache_time: int = 35000
     
     def __post_init__(self):
-        self.api_cache_response = getenv("API_CACHE_RESPONSE", "false").lower() == "true"
-        self.api_cache_expire = int(getenv("API_CACHE_EXPIRE", self.api_cache_expire))
+        self.api_cache_response = getenv(API_CACHE_RESPONSE_KEY, "false").lower() == "true"
+        self.api_cache_time = int(getenv(API_CACHE_TIME_KEY, self.api_cache_time))
 
 
 @lru_cache
