@@ -51,6 +51,9 @@ def create_app() -> FastAPI:
     _logger.info(
         f"API caching enabled: {FastAPICache.get_enable()}, expire time: {settings.api_cache_time} seconds"
     )
+    _logger.info(
+        f"Rate limit enabled: {settings.rate_limit_enabled}"
+    )
 
     # CORS
     app.add_middleware(

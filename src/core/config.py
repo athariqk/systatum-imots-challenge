@@ -18,6 +18,7 @@ MONGODB_DATABASE_NAME_KEY = "MONGODB_DATABASE_NAME"
 
 API_CACHE_RESPONSE_KEY = "API_CACHE_RESPONSE"
 API_CACHE_TIME_KEY = "API_CACHE_TIME"
+RATE_LIMIT_ENABLED_KEY = "RATE_LIMIT_ENABLED"
 
 
 @dataclass
@@ -63,10 +64,12 @@ class Settings:
     
     api_cache_response: bool = False
     api_cache_time: int = 35000
+    rate_limit_enabled: bool = True
     
     def __post_init__(self):
         self.api_cache_response = getenv(API_CACHE_RESPONSE_KEY, "false").lower() == "true"
         self.api_cache_time = int(getenv(API_CACHE_TIME_KEY, self.api_cache_time))
+        self.rate_limit_enabled = getenv(RATE_LIMIT_ENABLED_KEY, "true").lower() == "true"
 
 
 @lru_cache

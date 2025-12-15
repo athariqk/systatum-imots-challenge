@@ -2,8 +2,9 @@ from typing import Annotated
 from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, status
 from fastapi_pagination import Params
-from ratelimit import limits
 from fastapi_cache.decorator import cache
+
+from .decorators import limits
 
 from ..service.product import ProductService, get_product_service
 
