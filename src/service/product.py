@@ -4,6 +4,7 @@ from typing import Any, Dict
 from beanie import PydanticObjectId
 from fastapi_pagination import Page, Params
 from fastapi_pagination.ext.beanie import apaginate
+
 from ..core.exceptions import DeleteException, NotFoundException
 from ..core.logging import get_logger
 from ..service.decorators import handle_db_connection
@@ -18,10 +19,22 @@ class ProductService:
 
     @handle_db_connection
     async def get_paginated_products(self, params: Params) -> Page[Product]:
+        """
+        :return: The paginated collection of Products from the database
+        :rtype: Page[Product]
+        """
+
         return await apaginate(Product.all(), params)
 
     @handle_db_connection
     async def get_product(self, oid: PydanticObjectId) -> Product:
+        """
+        Gets a single Product by Object ID
+        
+        :return: A single Product from the database
+        :rtype: Product
+        """
+
         found = await Product.get(oid)
         if not found:
             raise NotFoundException(resource=Product.__name__, id=oid)

@@ -196,3 +196,15 @@ class TestProductRoutes:
             
             # Should return 500 or 503 depending on exception handling
             assert response.status_code in [500, 503]
+
+    @pytest.mark.asyncio
+    async def test_api_caching(self, async_client: AsyncClient):
+        """Test GET /products returns cached response."""
+        response = await async_client.get("/?page=1&size=10")
+        assert response.headers["X-FastAPI-Cache"] == "MISS"
+        
+        response = await async_client.get("/?page=1&size=10")
+        assert response.headers["X-FastAPI-Cache"] == "HIT"
+        
+        response = await async_client.get("/?page=2&size=10")
+        assert response.headers["X-FastAPI-Cache"] == "MISS"

@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi_pagination import add_pagination
 from ratelimit import RateLimitException
+from fastapi_cache import FastAPICache
+from fastapi_cache.backends.inmemory import InMemoryBackend
 
 from .core import (
     AppException,
@@ -13,15 +15,18 @@ from .core import (
     get_database_client,
     get_settings,
     setup_logging,
+    get_logger,
 )
-from .api.routes import router
+from .controller.routes import router
+
+_logger = get_logger("main")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    setup_logging()
     settings = get_settings()
     await get_database_client(settings)
+    add_pagination(app)
     yield
     await close_database_client()
 
@@ -35,7 +40,17 @@ def create_app() -> FastAPI:
         debug=settings.app.debug,
         lifespan=lifespan,
     )
-    add_pagination(app)
+    FastAPICache.init(
+        InMemoryBackend(),
+        prefix="api-cache",
+        expire=settings.api_cache_expire,
+        enable=settings.api_cache_response,
+    )
+
+    setup_logging()
+    _logger.info(
+        f"API caching enabled: {FastAPICache.get_enable()}, expire time: {settings.api_cache_expire} seconds"
+    )
 
     # CORS
     app.add_middleware(

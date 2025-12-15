@@ -15,7 +15,7 @@ from src.core.config import Settings, DatabaseSettings, AppSettings
 @pytest.fixture(autouse=True)
 def reset_rate_limits():
     """Reset rate limit counters before each test to avoid cross-test bleed."""
-    from src.api import routes
+    from src.controller import routes
 
     for func in (
         routes.read_products,
@@ -31,6 +31,20 @@ def reset_rate_limits():
             if isinstance(limiter, RateLimitDecorator):
                 limiter.num_calls = 0 # type: ignore
                 limiter.last_reset = limiter.clock() # type: ignore
+
+
+@pytest.fixture(autouse=True)
+async def clear_cache():
+    """Clear FastAPI cache before each test to prevent cross-test contamination."""
+    from fastapi_cache import FastAPICache
+    
+    # Clear cache before test
+    await FastAPICache.clear()
+    
+    yield
+    
+    # Clear cache after test
+    await FastAPICache.clear()
 
 
 @pytest_asyncio.fixture(scope="function")

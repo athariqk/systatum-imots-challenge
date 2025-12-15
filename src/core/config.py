@@ -47,6 +47,13 @@ class Settings:
     app: AppSettings = field(default_factory=AppSettings)
     logging: LoggingSettings = field(default_factory=LoggingSettings)
     database: DatabaseSettings = field(default_factory=DatabaseSettings)
+    
+    api_cache_response: bool = False
+    api_cache_expire: int = 35000
+    
+    def __post_init__(self):
+        self.api_cache_response = getenv("API_CACHE_RESPONSE", "false").lower() == "true"
+        self.api_cache_expire = int(getenv("API_CACHE_EXPIRE", self.api_cache_expire))
 
 
 @lru_cache

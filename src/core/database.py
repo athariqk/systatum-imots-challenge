@@ -17,6 +17,10 @@ _client: Optional[AsyncMongoClient] = None
 
 
 async def get_database_client(settings: Settings) -> AsyncMongoClient:
+    """
+    This gets the existing AsyncMongoClient instance if exists or creates a new one if it does not.
+    """
+
     global _client
 
     if _client is None:
